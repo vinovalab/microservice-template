@@ -1,6 +1,6 @@
 FROM node:22.23.4-alpine
 WORKDIR /app
-RUN apk add --no-cache curl
+RUN apk upgrade --no-cache && apk add --no-cache curl
 COPY __REPO_FOLDER__/services/__SERVICE_FOLDER__/ ./services/__SERVICE_FOLDER__/
 # Segreto di build e non ARG: il valore di un ARG finisce nella stringa del
 # comando ed e esportato con la cache di build. Il compose deve dichiarare

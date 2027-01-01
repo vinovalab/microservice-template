@@ -1,0 +1,4 @@
+# Rende il servizio un progetto pnpm a se': le dipendenze si installano qui,
+# anche se una cartella superiore ha un proprio workspace.
+packages:
+  - "."

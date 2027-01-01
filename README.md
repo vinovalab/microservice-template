@@ -95,10 +95,10 @@ grep -rl '__' . | xargs sed -i \
 ```
 
 Installing requires the GitHub Packages token (see the dependency section
-below): without it, `npm install` fails with a `401`.
+below): without it, `pnpm install` fails with a `401`.
 
 ```sh
-npm install
+corepack enable && pnpm install
 ```
 
 Then start it. **The two switches are not optional for this test**: without
@@ -106,7 +106,7 @@ them the service waits for Redis and for the settings, never opens the port,
 and looks stuck — the reason is explained under "Running locally".
 
 ```sh
-REDIS_BUS_ENABLED=false PORT=5142 npm start
+REDIS_BUS_ENABLED=false PORT=5142 pnpm start
 ```
 
 plus, in the `super({...})` call in `modules/main.js`:
@@ -220,12 +220,27 @@ secrets:
     environment: GH_TOKEN
 ```
 
+## pnpm, not npm
+
+Generated services use **pnpm**, which keeps one shared copy of every package
+instead of one per service. `devEngines` in `package.json` makes npm stop with
+`EBADDEVENGINES`. The version is pinned in `packageManager`; `corepack enable`
+is enough to get it.
+
+The template ships its own `pnpm-lock.yaml`, copied into every new service, and
+the `Dockerfile` installs with `--frozen-lockfile`. After changing the template
+dependencies, regenerate it:
+
+```sh
+GH_TOKEN=<token with read:packages> scripts/update-template-lock.sh
+```
+
 ## Running locally
 
 ```sh
-npm install          # needs the token described above
-npm run dev          # nodemon
-npm start            # node server.js
+pnpm install         # needs the token described above
+pnpm run dev         # nodemon
+pnpm start           # node server.js
 ```
 
 **On its own the service does not start, and it is worth knowing that up front.**
@@ -240,7 +255,7 @@ on the laptop of someone trying the template for the first time.
 To make it run on its own, with nothing around it, two switches are enough:
 
 ```sh
-REDIS_BUS_ENABLED=false PORT=5142 npm start
+REDIS_BUS_ENABLED=false PORT=5142 pnpm start
 ```
 
 plus, in the `super({...})` call in `modules/main.js`:

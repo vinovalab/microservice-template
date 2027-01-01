@@ -12,9 +12,10 @@ RUN --mount=type=secret,id=npm_token \
  && export NODE_AUTH_TOKEN="$token" \
  && printf '@vinovalab:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=%s\n' "$token" > /root/.npmrc \
  && cd /app/services/__SERVICE_FOLDER__ \
- && npm install --omit=dev \
+ && corepack enable \
+ && CI=true pnpm install --prod --frozen-lockfile \
  && ln -s /app/services/__SERVICE_FOLDER__/node_modules /app/node_modules \
- && rm -f /root/.npmrc
+ && rm -rf /root/.npmrc /root/.cache/node
 EXPOSE __PORT__
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
   CMD curl -f http://localhost:__PORT__/status/health || exit 1
